@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Selenium / Chrome Driver
+*.log
+ghostdriver.log
+chromedriver.exe
+geckodriver
+# Если Selenium создает временные профили
+/temp/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+
+# Project Specific (Excel reports)
+# Игнорируем отчеты, чтобы не засорять репозиторий
+products.xlsx
+products_filtered.xlsx
+*.csv
+
+# Environment variables
+.env
