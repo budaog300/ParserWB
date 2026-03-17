@@ -108,36 +108,41 @@ class Parser:
             
     def get_article_info(self) -> list[dict]:
         result = []
-        for url in self.articles_urls[:20]:
-            print(url)
-            self.driver.get(url)
-            article = [e for e in url.split("/") if e][3]
-            title = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "productTitle--lfc4o").text
-            price = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "priceBlockFinalPrice--iToZR").text
-            features, description = self.get_features_and_description()
-            images_urls = self.get_images_urls()          
-            seller_name = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "sellerInfoNameDefaultText--qLwgq").text
-            seller_url = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "sellerInfoButtonLink--RoLBz").get_attribute("href")
-            sizes_elements = self.get_sizes()
-            sizes = [s.text for s in sizes_elements if s]
-            # self.driver.execute_script("window.scrollBy(0, 500);")
-            rating, reviews = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "productReviewRating--PD7fr").text.split("·")
-            ramaining_goods = self.get_ramaining_goods()
-            
-            result.append({
-                "url": url,
-                "article": article if len(article) > 3 else "unknown",
-                "title": title,
-                "price": int(''.join([e for e in price if e.isdigit()])),
-                "description": description,
-                "features": json.dumps(features, ensure_ascii=False),
-                "images_urls": ', '.join(images_urls),                
-                "seller_name": seller_name,
-                "seller_url": seller_url,
-                "sizes": ', '.join(sizes),
-                "ramaining_goods": ramaining_goods,
-                "rating": float(rating.strip().replace(",", ".")),
-                "reviews": ''.join([e for e in reviews.strip() if e.isdigit()])
-            })
+        for i, url in enumerate(self.articles_urls[:20]):
+            try:
+                print(f"{i + 1}) {url}")
+                self.driver.get(url)
+                article = [e for e in url.split("/") if e]
+                title = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "productTitle--lfc4o").text
+                price = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "priceBlockFinalPrice--iToZR").text
+                features, description = self.get_features_and_description()
+                images_urls = self.get_images_urls()          
+                seller_name = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "sellerInfoNameDefaultText--qLwgq").text
+                seller_url = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "sellerInfoButtonLink--RoLBz").get_attribute("href")
+                sizes_elements = self.get_sizes()
+                sizes = [s.text for s in sizes_elements if s]
+                # self.driver.execute_script("window.scrollBy(0, 500);")
+                rating_element = self.get_element(self.wait, EC.presence_of_element_located, By.CLASS_NAME, "productReviewRating--PD7fr").text
+                rating, reviews = rating_element.split("·") if "·" in rating_element else ("0.0", "0")
+                ramaining_goods = self.get_ramaining_goods()
+                
+                result.append({
+                    "url": url,
+                    "article": article[3] if len(article) > 3 else "unknown",
+                    "title": title,
+                    "price": int(''.join([e for e in price if e.isdigit()])),
+                    "description": description,
+                    "features": json.dumps(features, ensure_ascii=False),
+                    "images_urls": ', '.join(images_urls),                
+                    "seller_name": seller_name,
+                    "seller_url": seller_url,
+                    "sizes": ', '.join(sizes),
+                    "ramaining_goods": ramaining_goods,
+                    "rating": float(rating.strip().replace(",", ".")),
+                    "reviews": ''.join([e for e in reviews.strip() if e.isdigit()])
+                })
+            except Exception as e:
+                print(f"Ошибка при парсинге ссылки {url}: {e}")
+                continue
         pprint.pprint(result)
         return result
